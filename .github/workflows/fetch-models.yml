@@ -1,0 +1,27 @@
+# Скачивает модели по временным ссылкам из assets/models_urls.txt (строки «имя ссылка»).
+name: Fetch models
+on:
+  push:
+    paths: [assets/models_urls.txt]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p assets/models
+          while read -r name url; do
+            [ -n "$name" ] && curl -fsSL -o "assets/models/$name" "$url"
+          done < assets/models_urls.txt
+          rm assets/models_urls.txt
+      - name: Commit and rebuild
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git add -A assets
+          git -c user.name=ci -c user.email=ci@localhost commit -m "Add Meshy models"
+          git push
+          gh workflow run build.yml
