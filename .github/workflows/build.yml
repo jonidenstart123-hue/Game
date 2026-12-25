@@ -6,8 +6,8 @@ on:
 permissions:
   contents: write
 env:
-  GODOT: 4.7.2-stable
-  TEMPLATES: 4.7.2.stable
+  GODOT: 4.4.1-stable
+  TEMPLATES: 4.4.1.stable
   GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/android/debug.keystore
   GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
   GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
@@ -17,33 +17,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "17" }
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Godot and export templates
         run: |
-          base=https://github.com/godotengine/godot-builds/releases/download/$GODOT
-          curl -fsSL -o godot.zip $base/Godot_v${GODOT}_linux.x86_64.zip
-          curl -fsSL -o templates.tpz $base/Godot_v${GODOT}_export_templates.tpz
-          unzip -q godot.zip -d $RUNNER_TEMP/godot
-          sudo ln -s $RUNNER_TEMP/godot/Godot_v${GODOT}_linux.x86_64 /usr/local/bin/godot
-          dir=$HOME/.local/share/godot/export_templates/$TEMPLATES
-          mkdir -p $dir && unzip -q templates.tpz -d $RUNNER_TEMP/tpz && mv $RUNNER_TEMP/tpz/templates/* $dir/
+          base="https://github.com{GODOT}"
+          curl -fsSL -o godot.zip "${base}/Godot_v${GODOT}_linux.x86_64.zip"
+          curl -fsSL -o templates.tpz "${base}/Godot_v${GODOT}_export_templates.tpz"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          sudo ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT}_linux.x86_64" /usr/local/bin/godot
+          dir="$HOME/.local/share/godot/export_templates/${TEMPLATES}"
+          mkdir -p "$dir"
+          unzip -q templates.tpz -d "$RUNNER_TEMP/tpz"
+          mv "$RUNNER_TEMP/tpz/templates/"* "$dir/"
           rm godot.zip templates.tpz
       - name: Android SDK
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "build-tools;35.0.1" "platforms;android-35" > /dev/null
-          mkdir -p $HOME/.config/godot
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;35.0.1" "platforms;android-35" > /dev/null
+          mkdir -p "$HOME/.config/godot"
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' \
-            "$JAVA_HOME" "$ANDROID_HOME" > $HOME/.config/godot/editor_settings-4.7.tres
+            "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.config/godot/editor_settings-4.4.tres"
       - name: Import
         run: timeout 120 godot --headless --path . --import || true
       - name: Export APK
         run: |
           mkdir -p build && touch build/.gdignore
           godot --headless --path . --export-debug Android build/tactical-strike.apk
-          $ANDROID_HOME/build-tools/35.0.1/apksigner verify --verbose build/tactical-strike.apk
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose build/tactical-strike.apk
           ls -lh build
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: build/*.apk }
+        with:
+          name: apk
+          path: build/*.apk
       - name: Release with APK
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create build-${{ github.run_number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" build/tactical-strike.apk --title "APK ${GITHUB_RUN_NUMBER}" --notes "Debug APK, arm64"
