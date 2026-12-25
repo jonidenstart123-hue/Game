@@ -29,7 +29,7 @@ func show_main() -> void:
 	UI.button(_box, "Тренировка", show_training)
 	UI.button(_box, "Настройки", show_settings)
 	UI.button(_box, "Выход", func(): get_tree().quit())
-	var credits := UI.label(_box, "Боец и винтовка: «S.W.A.T. Operator», Mateusz Woliński,\https://nsketchfab.com, CC BY")
+	var credits := UI.label(_box, "Боец и винтовка: S.W.A.T. Operator, Mateusz Wolinski, sketchfab.com, CC BY")
 	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	credits.add_theme_font_size_override("font_size", 15)
 
