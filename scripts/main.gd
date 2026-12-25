@@ -10,7 +10,7 @@ const MapBuilder := preload("res://scripts/map_builder.gd")
 var game: Node3D
 var _menu: CanvasLayer
 var _box: VBoxContainer
-var _weapon = "ak47"
+var _weapon := "AK47"
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
@@ -22,11 +22,6 @@ func _page(title: String) -> void:
 	if _box != null and is_instance_valid(_box):
 		UI.close(_box)
 	_box = UI.panel(_menu, title)
-	if not _menu.has_node("Music"):
-		var music = Node.new()
-		music.name = "Music"
-		_menu.add_child(music)
-		Sfx.make_loop("music", "Music", music)
 
 func show_main() -> void:
 	_page("TACTICAL STRIKE")
@@ -34,7 +29,7 @@ func show_main() -> void:
 	UI.button(_box, "Тренировка", show_training)
 	UI.button(_box, "Настройки", show_settings)
 	UI.button(_box, "Выход", func(): get_tree().quit())
-	var credits = UI.label(_box, "Боец и винтовка: «S.W.A.T. Operator», Mateusz Woliński,\nsketchfab.com/jeandiz, CC BY 4.0. Модель изменена.\nGlock 18: d1n4r. USP S: UnitedPechoraRecords, CC BY 4.0.")
+	var credits := UI.label(_box, "Боец и винтовка: «S.W.A.T. Operator», Mateusz Woliński,\https://nsketchfab.com, CC BY")
 	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	credits.add_theme_font_size_override("font_size", 15)
 
@@ -49,7 +44,7 @@ func show_play() -> void:
 
 func show_training() -> void:
 	_page("Тренировка")
-	UI.button(_box, "Начать с: " + str(DB.WEAPONS[_weapon]["title"]), func(): start("training", true))
+	UI.button(_box, "Начать с " + str(DB.WEAPONS[_weapon]["title"]), func(): start("training", true))
 	UI.label(_box, "Выберите оружие")
 	UI.weapon_picker(_box, _weapon, func(id: String):
 		_weapon = id
@@ -80,16 +75,16 @@ func show_settings() -> void:
 
 func edit_layout() -> void:
 	_menu.visible = false
-	var layer = CanvasLayer.new()
+	var layer := CanvasLayer.new()
 	add_child(layer)
-	var bg = ColorRect.new()
+	var bg := ColorRect.new()
 	bg.color = Color(0.12, 0.15, 0.18)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(bg)
-	var hud = Hud.new()
+	var hud := Hud.new()
 	hud.edit_mode = true
 	layer.add_child(hud)
-	var done = UI.button(layer, "Готово", func():
+	var done := UI.button(layer, "Готово", func():
 		layer.queue_free()
 		_menu.visible = true)
 	done.position = Vector2(30, 30)
@@ -97,10 +92,6 @@ func edit_layout() -> void:
 
 func start(map_id: String, training: bool) -> void:
 	_menu.visible = false
-	if _menu.has_node("Music"):
-		var music = _menu.get_node("Music")
-		_menu.remove_child(music)
-		music.queue_free()
 	game = Game.new()
 	game.map_id = map_id
 	game.training = training
