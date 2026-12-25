@@ -22,9 +22,11 @@ jobs:
           java-version: "17"
       - name: Godot and export templates
         run: |
-          base="https://github.com{GODOT}"
-          curl -fsSL -o godot.zip "${base}/Godot_v${GODOT}_linux.x86_64.zip"
-          curl -fsSL -o templates.tpz "${base}/Godot_v${GODOT}_export_templates.tpz"
+          ORG="godotengine"
+          REPO="godot-builds"
+          REL="releases/download/${GODOT}"
+          curl -fsSL -o godot.zip "https://github.com{ORG}/${REPO}/${REL}/Godot_v${GODOT}_linux.x86_64.zip"
+          curl -fsSL -o templates.tpz "https://github.com{ORG}/${REPO}/${REL}/Godot_v${GODOT}_export_templates.tpz"
           unzip -q godot.zip -d "$RUNNER_TEMP/godot"
           sudo ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT}_linux.x86_64" /usr/local/bin/godot
           dir="$HOME/.local/share/godot/export_templates/${TEMPLATES}"
